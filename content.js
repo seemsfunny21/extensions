@@ -581,6 +581,17 @@
   }
 
   function ttScrollParent(anchor) {
+    // TikTok may render the active card through a nested/player wrapper.
+    // Resolve the actual feed scroller globally first, then verify that it
+    // contains the anchor when possible; an ancestor-only walk can miss it.
+    const feedContainers = [...document.querySelectorAll('[class*="DivColumnListContainer"]')]
+      .filter(el => el.scrollHeight > el.clientHeight + 30);
+    const containingFeed = anchor instanceof Element
+      ? feedContainers.find(el => el.contains(anchor))
+      : null;
+    if (containingFeed) return containingFeed;
+    if (feedContainers.length === 1) return feedContainers[0];
+
     let node = anchor instanceof Element ? anchor.parentElement : null;
     let firstScrollable = null;
     while (node && node !== document.body && node !== document.documentElement) {
@@ -588,8 +599,6 @@
       const scrollable = /(?:auto|scroll|overlay)/.test(css.overflowY) &&
         node.scrollHeight > node.clientHeight + 30;
       if (scrollable) {
-        // TikTok desktop FYP scrolls inside DivColumnListContainer, not window.
-        // Prefer this feed container over any nested scrollable wrapper.
         if (String(node.className || '').includes('DivColumnListContainer')) return node;
         if (!firstScrollable) firstScrollable = node;
       }
@@ -1382,7 +1391,7 @@
     borderBottom: "1px solid #454c62", fontWeight: "bold"
   });
   const headerTitle = document.createElement("span");
-  headerTitle.textContent = `${PLATFORM.symbol} ${PLATFORM.label} v4.2.2`;
+  headerTitle.textContent = `${PLATFORM.symbol} ${PLATFORM.label} v${chrome.runtime.getManifest().version}`;
   headerTitle.style.fontSize = "12px";
   const miniButton = document.createElement("button");
   miniButton.type = "button";
