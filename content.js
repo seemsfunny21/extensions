@@ -559,10 +559,14 @@
     return { key: id.key, live: false, button, icon, risk: !!risk, state: ttLikedState(button, icon) };
   }
 
-  async function ttWaitForNewItem(previous, ownToken, previousCard = null) {
+  async function ttWaitForNewItem(previous, ownToken, previousCard = null, expectedCard = null) {
     for (let i=0; i<PLATFORM.emptyLimit; i++) {
       await sleep(180);
       if (!running || token !== ownToken) return false;
+      // When skipping a LIVE/ad card, confirm that the known following feed
+      // card has actually entered the viewport. TikTok may keep the LIVE
+      // player/card as the active playing element while virtualizing the feed.
+      if (expectedCard?.isConnected && ttRectVisible(expectedCard) > 0.55) return true;
       const card = ttActiveCard();
       // A new visible feed-card object is sufficient evidence of movement,
       // even when TikTok does not expose a stable video URL/ID.
@@ -639,7 +643,7 @@
         }
         // Do not issue a second scroll if detection is delayed: that can skip
         // the intended next card. Confirm either a new card or a new media ID.
-        return await ttWaitForNewItem(previous, ownToken, current);
+        return await ttWaitForNewItem(previous, ownToken, current, following);
       }
     }
 
