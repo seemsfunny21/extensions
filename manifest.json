@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Social Like Panel — 4 σε 1",
-  "version": "4.3.6",
+  "version": "4.3.7",
   "description": "Social Like Panel — αυτόματη αναγνώριση Ροής και Ιστοριών.",
   "content_scripts": [
     {
