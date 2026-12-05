@@ -613,72 +613,61 @@
   async function ttAdvance(previous, ownToken) {
     const initial = ttActiveIdentity();
     if (!initial || initial.key !== previous) return !!initial;
-    const previousCard = initial.card || ttActiveCard();
-    const nextButtons = [...new Set([...document.querySelectorAll(TT_NEXT)]
-      .map(el => el.closest('button,[role="button"]') || el))].filter(b =>
-      onScreen(b, 0, 0) && !b.disabled && b.getAttribute('aria-disabled') !== 'true' &&
-      !b.closest('#social-like-panel-3in1')
-    );
 
-    // Use native Next only when it has a real, visible hit area.
-    if (nextButtons.length === 1) {
-      nextButtons[0].click();
-      if (await ttWaitForNewItem(previous, ownToken, previousCard)) return true;
-    }
-
-    const id = ttActiveIdentity();
-    if (!id || id.key !== previous) return !!id;
-
-    // TikTok's desktop For You feed scrolls inside its own column container.
-    // Move that container by one viewport, matching the verified browser test.
-    const current = id.card || null;
-    const anchor = current || id.cinema || id.video || null;
-    const scrollParent = ttScrollParent(anchor);
+    // Prefer the known adjacent feed card over TikTok's floating Next control.
+    // The Next control can be associated with the LIVE/player overlay and can
+    // leave the desktop feed position unchanged.
+    const current = initial.card || ttActiveCard();
+    const scrollParent = ttScrollParent(current || initial.cinema || initial.video || null);
 
     if (current) {
       const cards = [...document.querySelectorAll('[data-e2e="feed-video"]')];
-      const currentIndex = cards.indexOf(current);
-      const following = currentIndex >= 0 ? cards[currentIndex + 1] : null;
-      if (following) {
-        // Center the next DOM card in the actual TikTok feed scroller.
-        // Some feed entries are repost/photo cards without a video element;
-        // the active video can therefore remain the LIVE player while the
-        // feed itself has already advanced. Track real scroll movement too.
-        const beforeTop = scrollParent?.scrollTop ?? null;
-        const beforeCardTop = following.getBoundingClientRect().top;
-        if (scrollParent) {
-          const cardRect = following.getBoundingClientRect();
-          const feedRect = scrollParent.getBoundingClientRect();
-          const delta = (cardRect.top + cardRect.height / 2) -
-            (feedRect.top + feedRect.height / 2);
-          scrollParent.scrollTop = Math.max(0, scrollParent.scrollTop + delta);
-          if (Math.abs(scrollParent.scrollTop - beforeTop) < 1) {
-            following.scrollIntoView({block:'center', behavior:'instant'});
-          }
-        } else {
-          following.scrollIntoView({block:'center', behavior:'instant'});
+      const index = cards.indexOf(current);
+      const following = index >= 0 ? cards[index + 1] : null;
+      if (following && scrollParent && scrollParent.contains(current) &&
+          scrollParent.contains(following)) {
+        const before = scrollParent.scrollTop;
+        const cardRect = following.getBoundingClientRect();
+        const feedRect = scrollParent.getBoundingClientRect();
+        const desired = before + (cardRect.top + cardRect.height / 2) -
+          (feedRect.top + feedRect.height / 2);
+
+        // Use the feed container's own scroll API. Verify the actual position
+        // after TikTok has had time to process it; do not infer success from
+        // a requested scroll that the page may have ignored.
+        scrollParent.scrollTo({top: Math.max(0, desired), behavior: 'instant'});
+        await sleep(350);
+        if (!running || token !== ownToken) return false;
+
+        if (scrollParent.scrollTop <= before + 40) {
+          scrollParent.scrollBy({top: Math.max(300, Math.round(scrollParent.clientHeight * 0.85)),
+            behavior: 'instant'});
+          await sleep(350);
+          if (!running || token !== ownToken) return false;
         }
-        const movedForward = scrollParent && beforeTop !== null &&
-          scrollParent.scrollTop > beforeTop + Math.max(60, scrollParent.clientHeight * 0.12);
-        const cardMovedIntoFeed = following.isConnected &&
-          (ttRectVisible(following) > 0.20 ||
-           following.getBoundingClientRect().top < beforeCardTop - 60);
+
+        const moved = scrollParent.scrollTop > before + 60;
+        const nextVisible = following.isConnected && ttRectVisible(following) > 0.20;
+        if (moved && nextVisible) {
+          // A visible next card is a valid feed transition even if the old
+          // video element remains marked as playing (common around LIVE cards).
+          return true;
+        }
         if (await ttWaitForNewItem(previous, ownToken, current, following)) return true;
-        // If TikTok keeps the old LIVE video as its active media element,
-        // a verified forward feed-scroll to the next card is still progress.
-        // Processed-key protection prevents repeating a Like on the old item.
-        return !!(movedForward && cardMovedIntoFeed);
+        return false;
       }
     }
 
-    const step = Math.max(250, Math.round(
+    // Fallback only when the adjacent card is not available in the same feed.
+    const step = Math.max(300, Math.round(
       (scrollParent?.clientHeight || innerHeight || 700) * 0.85
     ));
-    if (scrollParent) {
-      scrollParent.scrollBy({top: step, behavior:'instant'});
-    } else {
-      window.scrollBy({top:step, behavior:'instant'});
-    }
+    const before = scrollParent?.scrollTop ?? null;
+    if (scrollParent) scrollParent.scrollBy({top: step, behavior: 'instant'});
+    else window.scrollBy({top: step, behavior: 'instant'});
+    await sleep(400);
+    if (!running || token !== ownToken) return false;
+    if (scrollParent && before !== null && scrollParent.scrollTop > before + 60) return true;
     return await ttWaitForNewItem(previous, ownToken, current);
   }
 
