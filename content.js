@@ -648,11 +648,14 @@
 
         const moved = scrollParent.scrollTop > before + 60;
         const nextVisible = following.isConnected && ttRectVisible(following) > 0.20;
-        if (moved && nextVisible) {
-          // A visible next card is a valid feed transition even if the old
-          // video element remains marked as playing (common around LIVE cards).
+        if (moved) {
+          // A real feed scroll is the transition signal. TikTok can detach,
+          // recycle, or temporarily misreport the adjacent card while the
+          // scroller itself has already advanced. The next loop independently
+          // validates the active card and its unique Like state before clicking.
           return true;
         }
+        if (nextVisible && await ttWaitForNewItem(previous, ownToken, current, following)) return true;
         if (await ttWaitForNewItem(previous, ownToken, current, following)) return true;
         return false;
       }
