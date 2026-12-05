@@ -500,16 +500,22 @@
 
     if (cardId && overlayVideoId && cardId !== overlayVideoId) return null;
     const id = cardId || overlayVideoId || directId;
-    // Prefer the active feed card's identity when TikTok exposes no video ID.
-    // In mixed photo/video feeds, a partially visible video from the previous
-    // card must not become the identity of the currently active photo card.
+    // Prefer the active feed card's identity. TikTok can recycle the same
+    // player/video node while advancing the feed, so include the feed-card DOM
+    // id and its media fingerprint even when a numeric video ID is present.
+    // This also avoids treating a successful native Next transition as a stall.
     const cardVideo = card?.querySelector('video') || null;
     const fallbackVideo = cardVideo || video;
+    const cardFingerprint = card
+      ? 'node:' + ttCardObjectKey(card) +
+        ':dom:' + (card.id || 'no-dom-id') +
+        ':media:' + (ttVideoFallbackKey(fallbackVideo) || 'no-media')
+      : null;
     const fallbackKey = id ? null : card
-      ? 'card:' + ttCardObjectKey(card) + ':' + (ttVideoFallbackKey(fallbackVideo) || 'no-media')
+      ? 'card:' + cardFingerprint
       : ttVideoFallbackKey(video);
     return id
-      ? { key: 'video:' + id, card, cinema, video, live: false }
+      ? { key: 'video:' + id + (cardFingerprint ? ':' + cardFingerprint : ''), card, cinema, video: fallbackVideo, live: false }
       : fallbackKey
         ? { key: fallbackKey, card, cinema, video: fallbackVideo, live: false }
         : null;
