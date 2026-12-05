@@ -640,24 +640,34 @@
       const currentIndex = cards.indexOf(current);
       const following = currentIndex >= 0 ? cards[currentIndex + 1] : null;
       if (following) {
-        // Center the known next card inside TikTok's actual feed scroller.
-        // A one-viewport scroll can leave tall/partially visible cards below
-        // the visibility threshold, causing a false "unsafe transition".
+        // Center the next DOM card in the actual TikTok feed scroller.
+        // Some feed entries are repost/photo cards without a video element;
+        // the active video can therefore remain the LIVE player while the
+        // feed itself has already advanced. Track real scroll movement too.
+        const beforeTop = scrollParent?.scrollTop ?? null;
+        const beforeCardTop = following.getBoundingClientRect().top;
         if (scrollParent) {
           const cardRect = following.getBoundingClientRect();
           const feedRect = scrollParent.getBoundingClientRect();
           const delta = (cardRect.top + cardRect.height / 2) -
             (feedRect.top + feedRect.height / 2);
-          const before = scrollParent.scrollTop;
-          scrollParent.scrollTop = Math.max(0, before + delta);
-          if (Math.abs(scrollParent.scrollTop - before) < 1) {
+          scrollParent.scrollTop = Math.max(0, scrollParent.scrollTop + delta);
+          if (Math.abs(scrollParent.scrollTop - beforeTop) < 1) {
             following.scrollIntoView({block:'center', behavior:'instant'});
           }
         } else {
           following.scrollIntoView({block:'center', behavior:'instant'});
         }
-        // Wait for the intended next card to become clearly visible.
-        return await ttWaitForNewItem(previous, ownToken, current, following);
+        const movedForward = scrollParent && beforeTop !== null &&
+          scrollParent.scrollTop > beforeTop + Math.max(60, scrollParent.clientHeight * 0.12);
+        const cardMovedIntoFeed = following.isConnected &&
+          (ttRectVisible(following) > 0.20 ||
+           following.getBoundingClientRect().top < beforeCardTop - 60);
+        if (await ttWaitForNewItem(previous, ownToken, current, following)) return true;
+        // If TikTok keeps the old LIVE video as its active media element,
+        // a verified forward feed-scroll to the next card is still progress.
+        // Processed-key protection prevents repeating a Like on the old item.
+        return !!(movedForward && cardMovedIntoFeed);
       }
     }
 
