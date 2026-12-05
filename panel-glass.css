@@ -1,0 +1,85 @@
+/* Appearance only. Dark / 100% size / Bold / 0% transparency / 0 blur /
+   solid / original blue leaves all the v4.1 original inline styling intact. */
+#social-like-panel-3in1 { --slp-panel-rgb:25,26,35; --slp-menu:#252a35; --slp-menu-text:#fff; --slp-menu-border:#4c586e; --slp-field:#282b37; --slp-fg:#fff; --slp-muted:#bac8da; color-scheme:dark; }
+#social-like-panel-3in1[data-slp-theme="light"] { --slp-panel-rgb:248,250,252; --slp-menu:#fff; --slp-menu-text:#152033; --slp-menu-border:#a6b4c8; --slp-field:#e7edf5; --slp-fg:#172033; --slp-muted:#42526a; color-scheme:light; color:var(--slp-fg)!important; background:rgb(var(--slp-panel-rgb))!important; border-color:#9caec7!important; box-shadow:0 8px 25px #0003!important; }
+#social-like-panel-3in1[data-slp-transparent="true"] { background:rgba(var(--slp-panel-rgb),var(--slp-alpha))!important; }
+#social-like-panel-3in1[data-slp-blur="true"] { backdrop-filter:blur(var(--slp-blur))!important; }
+#social-like-panel-3in1 .slp-expanded,#social-like-panel-3in1 .slp-bubble { zoom:var(--slp-scale,1); }
+#social-like-panel-3in1 .slp-expanded { max-width:calc((100vw - 12px)/var(--slp-scale,1))!important; max-height:calc((100vh - 12px)/var(--slp-scale,1)); overflow:auto; }
+#social-like-panel-3in1 .slp-header-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+#social-like-panel-3in1 .slp-gear { width:26px;height:24px;background:#33384b;color:white;border:1px solid #606a80;padding:0;border-radius:6px;cursor:pointer;font:bold 16px Arial,sans-serif; }
+#social-like-panel-3in1 .slp-gear[aria-expanded="true"] { border-color:#5ec7ff;color:#91d9ff; }
+#social-like-panel-3in1[data-slp-bold="false"] *,#social-like-panel-3in1[data-slp-bold="false"] { font-weight:400!important; }
+#social-like-panel-3in1[data-slp-theme="light"] label,#social-like-panel-3in1[data-slp-theme="light"] .slp-totals,#social-like-panel-3in1[data-slp-theme="light"] .slp-birthday-info { color:var(--slp-muted)!important; }
+#social-like-panel-3in1[data-slp-theme="light"] .slp-status {color:#923a06!important;}
+#social-like-panel-3in1[data-slp-theme="light"] .slp-header {border-color:#a8b6c9!important;}
+#social-like-panel-3in1[data-slp-theme="light"] .slp-summary,#social-like-panel-3in1[data-slp-theme="light"] .slp-birthday-area,#social-like-panel-3in1[data-slp-theme="light"] .slp-active-mode {background:#e6edf7!important;color:#244974!important;border-color:#a8b6c9!important;}
+#social-like-panel-3in1[data-slp-theme="light"] .slp-expanded :is(input,select,textarea,button:not([aria-pressed="true"])):not(.slp-actions button):not(#slp-theme-settings *) {background:var(--slp-field)!important;color:var(--slp-fg)!important;border-color:#9cabc0!important;}
+#social-like-panel-3in1[data-slp-theme="light"] .slp-bubble {background:rgb(var(--slp-panel-rgb))!important;color:var(--slp-fg)!important;}
+#social-like-panel-3in1[data-slp-transparent="true"] .slp-bubble {background:rgba(var(--slp-panel-rgb),var(--slp-alpha))!important;}
+#social-like-panel-3in1[data-slp-custom-accent="true"] .slp-mode-tabs button[aria-pressed="true"] {background:var(--slp-accent)!important;border-color:var(--slp-accent)!important;color:#111827!important;box-shadow:0 0 6px var(--slp-accent)!important;}
+#social-like-panel-3in1[data-slp-buttons="outline"] .slp-expanded :is(button,input,select,textarea):not(#slp-theme-settings *),#social-like-panel-3in1[data-slp-buttons="minimal"] .slp-expanded :is(button,input,select,textarea):not(#slp-theme-settings *) {background:transparent!important;color:var(--slp-fg)!important;box-shadow:none!important;}
+#social-like-panel-3in1[data-slp-buttons="outline"] .slp-expanded :is(button,input,select,textarea):not(#slp-theme-settings *) {border:1px solid var(--slp-menu-border)!important;}
+#social-like-panel-3in1[data-slp-buttons="minimal"] .slp-expanded :is(button,input,select,textarea):not(#slp-theme-settings *) {border-color:transparent!important;}
+#social-like-panel-3in1:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-mode-tabs button[aria-pressed="true"] {color:var(--slp-accent)!important;border-bottom:2px solid var(--slp-accent)!important;}
+#social-like-panel-3in1:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Start"] {color:#4ade80!important;font-size:22px!important;}
+#social-like-panel-3in1:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Pause"] {color:#fbbf24!important;font-size:22px!important;}
+#social-like-panel-3in1:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Reset"] {color:#fb7185!important;font-size:22px!important;}
+#social-like-panel-3in1[data-slp-theme="light"]:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Start"] {color:#08743d!important;}
+#social-like-panel-3in1[data-slp-theme="light"]:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Pause"] {color:#895100!important;}
+#social-like-panel-3in1[data-slp-theme="light"]:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-actions button[aria-label="Reset"] {color:#be123c!important;}
+#social-like-panel-3in1[data-slp-buttons="minimal"] :is(.slp-summary,.slp-active-mode,.slp-birthday-area) {background:transparent!important;border-color:transparent!important;}
+#social-like-panel-3in1[data-slp-buttons="minimal"] .slp-active-mode {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;padding:0!important;margin:0!important;}
+#social-like-panel-3in1 select option {background:var(--slp-menu);color:var(--slp-menu-text);}
+#social-like-panel-3in1 #slp-theme-settings[hidden] {display:none!important;}
+#social-like-panel-3in1 #slp-theme-settings {box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:9px;background:var(--slp-menu);color:var(--slp-menu-text);border:1px solid var(--slp-menu-border);border-radius:8px;text-align:left;max-height:330px;overflow:auto;scrollbar-width:thin;}
+#social-like-panel-3in1 .slp-settings-heading {font-size:12px;font-weight:700;text-align:center;padding-bottom:4px;}
+#social-like-panel-3in1 .slp-settings-section {display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--slp-menu-border);padding-top:7px;}
+#social-like-panel-3in1 .slp-setting-label {font-size:10px;display:flex;justify-content:space-between;gap:4px;}
+#social-like-panel-3in1 .slp-value {font-variant-numeric:tabular-nums;color:var(--slp-muted);}
+#social-like-panel-3in1 .slp-choice-list {display:flex;gap:4px;}
+#social-like-panel-3in1 #slp-theme-settings button {cursor:pointer;box-sizing:border-box;font:11px Arial,sans-serif;border-radius:5px;border:1px solid var(--slp-menu-border);color:var(--slp-menu-text);background:var(--slp-field);padding:6px 2px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-choice {flex:1;min-width:0;}
+#social-like-panel-3in1 #slp-theme-settings .slp-choice[aria-pressed="true"] {background:#1569ad;color:#fff;border-color:#5ec7ff;}
+#social-like-panel-3in1 #slp-theme-settings input[type="range"] {width:100%;min-width:0;margin:1px 0;accent-color:#268be0;cursor:pointer;}
+#social-like-panel-3in1 .slp-color-list {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-color {background:var(--swatch);color:#111827;height:22px;padding:0;border-radius:50%;border:1px solid #888;}
+#social-like-panel-3in1 #slp-theme-settings .slp-color[aria-pressed="true"] {outline:2px solid var(--slp-menu-text);outline-offset:1px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-reset-appearance {padding:8px 3px;}
+#social-like-panel-3in1 .slp-settings-note {font-size:9px;text-align:center;color:var(--slp-muted);}
+#social-like-panel-3in1 #slp-theme-settings :focus-visible {outline:2px solid #5ec7ff;outline-offset:1px;}
+/* Explicit selected state wins over neutral button styles in all themes. */
+#social-like-panel-3in1:is([data-slp-buttons="outline"],[data-slp-buttons="minimal"]) .slp-expanded .slp-mode-tabs button[aria-pressed="true"]:not(#slp-theme-settings *) {background:transparent!important;color:var(--slp-accent-text)!important;border-bottom:2px solid var(--slp-accent-text)!important;box-shadow:none!important;}
+#social-like-panel-3in1[data-slp-buttons="solid"][data-slp-custom-accent="true"] .slp-expanded .slp-mode-tabs button[aria-pressed="true"] {color:#111827!important;background:var(--slp-accent)!important;border-color:var(--slp-accent)!important;}
+
+/* Personal Edition: settings-only layout and optional cosmetic behaviors. */
+#social-like-panel-3in1 .slp-personal-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;position:sticky;top:0;z-index:1;background:var(--slp-menu);padding:3px 0;}
+#social-like-panel-3in1 #slp-theme-settings .slp-personal-tab {font-size:10px;padding:7px 1px;}
+#social-like-panel-3in1 #slp-theme-settings :is(.slp-personal-tab,.slp-preset)[aria-pressed="true"] {border-color:var(--slp-accent);box-shadow:inset 0 -2px var(--slp-accent);}
+#social-like-panel-3in1 .slp-personal-page {display:flex;flex-direction:column;gap:8px;min-width:0;}
+#social-like-panel-3in1 .slp-personal-page[hidden],#social-like-panel-3in1 #slp-theme-settings input[hidden] {display:none!important;}
+#social-like-panel-3in1 .slp-presets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-preset {padding:10px 3px 8px;border-top:3px solid var(--preset-color);}
+#social-like-panel-3in1 #slp-theme-settings button:disabled {opacity:.4;cursor:default;}
+#social-like-panel-3in1[data-slp-locked="true"] :is(.slp-header,.slp-bubble) {cursor:default!important;}
+#social-like-panel-3in1[data-slp-dynamic="true"]:not(:hover):not(:focus-within):not(:has(#slp-theme-settings:not([hidden]))) {background:rgba(var(--slp-panel-rgb),calc(var(--slp-alpha,1) * .35))!important;}
+#social-like-panel-3in1[data-slp-dynamic="true"]:not(:hover):not(:focus-within) .slp-bubble {background:rgba(var(--slp-panel-rgb),calc(var(--slp-alpha,1) * .35))!important;}
+@media (prefers-reduced-motion:no-preference) {
+ #social-like-panel-3in1[data-slp-animations="true"],#social-like-panel-3in1[data-slp-animations="true"] :is(button,input,select,.slp-summary) {transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease;}
+ #social-like-panel-3in1[data-slp-animations="true"] :is(.slp-personal-page,.slp-expanded,.slp-bubble):not([hidden]) {animation:slp-personal-in .18s ease-out;}
+ @keyframes slp-personal-in {from{opacity:.3}to{opacity:1}}
+}
+
+/* Personal Edition: compact settings header, consistent spacing and hover feedback. */
+#social-like-panel-3in1 .slp-settings-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font-size:13px;padding:0 0 3px;min-height:24px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-settings-close {width:24px;height:24px;flex:none;padding:0;line-height:1;font-size:18px;background:transparent;border-color:transparent;}
+#social-like-panel-3in1 #slp-theme-settings button:not(:disabled):hover {filter:brightness(1.12);border-color:var(--slp-accent);}
+#social-like-panel-3in1 #slp-theme-settings .slp-personal-tab[aria-pressed="true"] {background:var(--slp-field);font-weight:700;color:var(--slp-menu-text);}
+#social-like-panel-3in1 #slp-theme-settings .slp-preset {position:relative;border-radius:7px;min-height:38px;}
+#social-like-panel-3in1 #slp-theme-settings .slp-reset-appearance {margin-top:2px;border-style:dashed;}
+/* v4.2.2: Close until page reload — independent of Mini and saved position. */
+#social-like-panel-3in1 .slp-close-panel { width:26px;height:24px;padding:0;border:1px solid #735266;border-radius:6px;background:#42303b;color:#ffe0e8;cursor:pointer;font:bold 20px/1 Arial,sans-serif; }
+#social-like-panel-3in1 .slp-close-panel:hover { background:#813447;color:#fff;border-color:#ef6482; }
+#social-like-panel-3in1 .slp-close-panel:focus-visible { outline:2px solid #ef6482;outline-offset:1px; }
+#social-like-panel-3in1 .slp-header { gap:3px; }
+#social-like-panel-3in1 .slp-header > span { flex:1; min-width:0; font-size:11px!important;white-space:nowrap; }
