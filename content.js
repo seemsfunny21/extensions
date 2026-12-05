@@ -578,12 +578,20 @@
 
   function ttScrollParent(anchor) {
     let node = anchor instanceof Element ? anchor.parentElement : null;
+    let firstScrollable = null;
     while (node && node !== document.body && node !== document.documentElement) {
       const css = getComputedStyle(node);
-      if (/(?:auto|scroll|overlay)/.test(css.overflowY) &&
-          node.scrollHeight > node.clientHeight + 30) return node;
+      const scrollable = /(?:auto|scroll|overlay)/.test(css.overflowY) &&
+        node.scrollHeight > node.clientHeight + 30;
+      if (scrollable) {
+        // TikTok desktop FYP scrolls inside DivColumnListContainer, not window.
+        // Prefer this feed container over any nested scrollable wrapper.
+        if (String(node.className || '').includes('DivColumnListContainer')) return node;
+        if (!firstScrollable) firstScrollable = node;
+      }
       node = node.parentElement;
     }
+    if (firstScrollable) return firstScrollable;
     const root = document.scrollingElement;
     if (root && root.scrollHeight > root.clientHeight + 30) return root;
     return null;
