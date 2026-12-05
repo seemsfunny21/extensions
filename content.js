@@ -631,18 +631,23 @@
       const currentIndex = cards.indexOf(current);
       const following = currentIndex >= 0 ? cards[currentIndex + 1] : null;
       if (following) {
+        // Center the known next card inside TikTok's actual feed scroller.
+        // A one-viewport scroll can leave tall/partially visible cards below
+        // the visibility threshold, causing a false "unsafe transition".
         if (scrollParent) {
+          const cardRect = following.getBoundingClientRect();
+          const feedRect = scrollParent.getBoundingClientRect();
+          const delta = (cardRect.top + cardRect.height / 2) -
+            (feedRect.top + feedRect.height / 2);
           const before = scrollParent.scrollTop;
-          const step = Math.max(250, scrollParent.clientHeight || 700);
-          scrollParent.scrollBy({top: step, behavior:'instant'});
+          scrollParent.scrollTop = Math.max(0, before + delta);
           if (Math.abs(scrollParent.scrollTop - before) < 1) {
             following.scrollIntoView({block:'center', behavior:'instant'});
           }
         } else {
           following.scrollIntoView({block:'center', behavior:'instant'});
         }
-        // Do not issue a second scroll if detection is delayed: that can skip
-        // the intended next card. Confirm either a new card or a new media ID.
+        // Wait for the intended next card to become clearly visible.
         return await ttWaitForNewItem(previous, ownToken, current, following);
       }
     }
