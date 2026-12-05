@@ -498,11 +498,18 @@
 
     if (cardId && overlayVideoId && cardId !== overlayVideoId) return null;
     const id = cardId || overlayVideoId || directId;
-    const fallbackKey = id ? null : ttVideoFallbackKey(video);
+    // Prefer the active feed card's identity when TikTok exposes no video ID.
+    // In mixed photo/video feeds, a partially visible video from the previous
+    // card must not become the identity of the currently active photo card.
+    const cardVideo = card?.querySelector('video') || null;
+    const fallbackVideo = cardVideo || video;
+    const fallbackKey = id ? null : card
+      ? 'card:' + ttCardObjectKey(card) + ':' + (ttVideoFallbackKey(fallbackVideo) || 'no-media')
+      : ttVideoFallbackKey(video);
     return id
       ? { key: 'video:' + id, card, cinema, video, live: false }
       : fallbackKey
-        ? { key: fallbackKey, card, cinema, video, live: false }
+        ? { key: fallbackKey, card, cinema, video: fallbackVideo, live: false }
         : null;
   }
 
@@ -552,10 +559,14 @@
     return { key: id.key, live: false, button, icon, risk: !!risk, state: ttLikedState(button, icon) };
   }
 
-  async function ttWaitForNewItem(previous, ownToken) {
+  async function ttWaitForNewItem(previous, ownToken, previousCard = null) {
     for (let i=0; i<PLATFORM.emptyLimit; i++) {
       await sleep(180);
       if (!running || token !== ownToken) return false;
+      const card = ttActiveCard();
+      // A new visible feed-card object is sufficient evidence of movement,
+      // even when TikTok does not expose a stable video URL/ID.
+      if (previousCard && card && card !== previousCard && ttRectVisible(card) > 0.35) return true;
       const id = ttActiveIdentity();
       if (id && id.key !== previous) return true;
       if (i === 9 || i === 29 || i === 49) {
@@ -579,50 +590,60 @@
   }
 
   async function ttAdvance(previous, ownToken) {
+    const initial = ttActiveIdentity();
+    if (!initial || initial.key !== previous) return !!initial;
+    const previousCard = initial.card || ttActiveCard();
     const nextButtons = [...new Set([...document.querySelectorAll(TT_NEXT)]
       .map(el => el.closest('button,[role="button"]') || el))].filter(b =>
       onScreen(b, 0, 0) && !b.disabled && b.getAttribute('aria-disabled') !== 'true' &&
       !b.closest('#social-like-panel-3in1')
     );
 
-    // Χρησιμοποίησε το εγγενές Next όταν υπάρχει ένα μοναδικό, ορατό κουμπί.
+    // Use native Next only when it has a real, visible hit area.
     if (nextButtons.length === 1) {
       nextButtons[0].click();
-      if (await ttWaitForNewItem(previous, ownToken)) return true;
+      if (await ttWaitForNewItem(previous, ownToken, previousCard)) return true;
     }
 
     const id = ttActiveIdentity();
     if (!id || id.key !== previous) return !!id;
 
-    // Εναλλακτική χωρίς εξάρτηση από Share, αναλογία βίντεο ή το κουμπί Next.
+    // TikTok's desktop For You feed scrolls inside its own column container.
+    // Move that container by one viewport, matching the verified browser test.
     const current = id.card || null;
     const anchor = current || id.cinema || id.video || null;
+    const scrollParent = ttScrollParent(anchor);
 
     if (current) {
       const cards = [...document.querySelectorAll('[data-e2e="feed-video"]')];
       const currentIndex = cards.indexOf(current);
       const following = currentIndex >= 0 ? cards[currentIndex + 1] : null;
       if (following) {
-        following.scrollIntoView({block:'center', behavior:'instant'});
-        if (await ttWaitForNewItem(previous, ownToken)) return true;
+        if (scrollParent) {
+          const before = scrollParent.scrollTop;
+          const step = Math.max(250, scrollParent.clientHeight || 700);
+          scrollParent.scrollBy({top: step, behavior:'instant'});
+          if (Math.abs(scrollParent.scrollTop - before) < 1) {
+            following.scrollIntoView({block:'center', behavior:'instant'});
+          }
+        } else {
+          following.scrollIntoView({block:'center', behavior:'instant'});
+        }
+        // Do not issue a second scroll if detection is delayed: that can skip
+        // the intended next card. Confirm either a new card or a new media ID.
+        return await ttWaitForNewItem(previous, ownToken, current);
       }
     }
 
-    const scrollParent = ttScrollParent(anchor);
     const step = Math.max(250, Math.round(
       (scrollParent?.clientHeight || innerHeight || 700) * 0.85
     ));
     if (scrollParent) {
-      if (typeof scrollParent.scrollBy === 'function') {
-        scrollParent.scrollBy({top: step, behavior:'instant'});
-      } else {
-        scrollParent.scrollTop += step;
-      }
+      scrollParent.scrollBy({top: step, behavior:'instant'});
     } else {
       window.scrollBy({top:step, behavior:'instant'});
     }
-
-    return await ttWaitForNewItem(previous, ownToken);
+    return await ttWaitForNewItem(previous, ownToken, current);
   }
 
   async function runTikTok(ownToken) {
