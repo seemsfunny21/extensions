@@ -744,8 +744,43 @@
       }
       if (!running || token !== ownToken) return;
       update('TikTok: επόμενο βίντεο...');
-      if (!(await ttAdvance(key, ownToken))) {
-        stop('⏸ Δεν έγινε ασφαλής μετάβαση στο επόμενο βίντεο.\nΠροχώρησε χειροκίνητα και πάτησε Start.');
+      let advanced = await ttAdvance(key, ownToken);
+      if (!running || token !== ownToken) return;
+
+      // Recovery: if the first navigation attempt did not produce a confirmed
+      // transition, retry TikTok's native Skip once, but ONLY if the original
+      // video is still active. Never issue a second skip after an unconfirmed
+      // first click if the active identity has already changed.
+      if (!advanced) {
+        await sleep(500);
+        if (!running || token !== ownToken) return;
+        const stillOnOriginal = ttActiveIdentity();
+        if (stillOnOriginal?.key === key) {
+          const recoveryButtons = [...document.querySelectorAll(TT_NEXT)].filter(button => {
+            if (!button.isConnected || button.disabled ||
+                button.getAttribute('aria-disabled') === 'true' ||
+                !onScreen(button, 0, 0)) return false;
+            const r = button.getBoundingClientRect();
+            const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+            return !!hit && (hit === button || button.contains(hit));
+          });
+          const recoveryNext = recoveryButtons.find(button =>
+            button.matches('[data-e2e="feed-navigation-next"]')
+          ) || (recoveryButtons.length === 1 ? recoveryButtons[0] : null);
+          if (recoveryNext && running && token === ownToken &&
+              ttActiveIdentity()?.key === key) {
+            update('TikTok: δεύτερη προσπάθεια Skip...');
+            recoveryNext.click();
+            advanced = await ttWaitForNewItem(key, ownToken, stillOnOriginal.card);
+          }
+        } else if (stillOnOriginal && stillOnOriginal.key !== key) {
+          // The first Skip may have worked even if the original wait missed it.
+          advanced = true;
+        }
+      }
+
+      if (!advanced) {
+        stop('⏸ Δεν επιβεβαιώθηκε το Skip μετά από δεύτερη προσπάθεια.\nΈλεγξε τη ροή και πάτησε Start.');
         return;
       }
       await sleep(700);
