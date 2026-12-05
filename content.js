@@ -381,6 +381,8 @@
   const ttCardIdentifiers = new WeakMap();
   let ttCardSerial = 0;
   const TT_ICON = '[data-e2e="like-icon"],[data-e2e="browse-like-icon"]';
+  // Allow slow TikTok feed transitions up to ~22 seconds before stopping safely.
+  const TT_TRANSITION_ATTEMPTS = 120;
   const TT_NEXT = [
     '[data-e2e="feed-navigation-next"]',
     '[data-e2e="video-switch-next-arrow"]',
@@ -560,7 +562,7 @@
   }
 
   async function ttWaitForNewItem(previous, ownToken, previousCard = null, expectedCard = null) {
-    for (let i=0; i<PLATFORM.emptyLimit; i++) {
+    for (let i=0; i<TT_TRANSITION_ATTEMPTS; i++) {
       await sleep(180);
       if (!running || token !== ownToken) return false;
       // When skipping a LIVE/ad card, confirm that the known following feed
@@ -573,7 +575,7 @@
       if (previousCard && card && card !== previousCard && ttRectVisible(card) > 0.35) return true;
       const id = ttActiveIdentity();
       if (id && id.key !== previous) return true;
-      if (i === 9 || i === 29 || i === 49) {
+      if ([9, 29, 49, 69, 89, 109].includes(i)) {
         update(`TikTok: αναζήτηση επόμενου (${i + 1}/${PLATFORM.emptyLimit})...`);
       }
     }
