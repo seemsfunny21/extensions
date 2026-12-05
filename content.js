@@ -576,7 +576,7 @@
       const id = ttActiveIdentity();
       if (id && id.key !== previous) return true;
       if ([9, 29, 49, 69, 89, 109].includes(i)) {
-        update(`TikTok: αναζήτηση επόμενου (${i + 1}/${PLATFORM.emptyLimit})...`);
+        update(`TikTok: αναζήτηση επόμενου (${i + 1}/${TT_TRANSITION_ATTEMPTS})...`);
       }
     }
     return false;
@@ -616,12 +616,41 @@
     const initial = ttActiveIdentity();
     if (!initial || initial.key !== previous) return !!initial;
 
-    // Prefer the known adjacent feed card over TikTok's floating Next control.
-    // The Next control can be associated with the LIVE/player overlay and can
-    // leave the desktop feed position unchanged.
     const current = initial.card || ttActiveCard();
-    const scrollParent = ttScrollParent(current || initial.cinema || initial.video || null);
 
+    // Prefer TikTok's own Next control. A manual Next click was confirmed to
+    // recover the feed when automated scrolling stalled. Revalidate the
+    // control immediately before clicking and never click an ambiguous target.
+    const nextButtons = [...document.querySelectorAll(TT_NEXT)].filter(button => {
+      if (!button.isConnected || button.disabled ||
+          button.getAttribute('aria-disabled') === 'true' ||
+          !onScreen(button, 0, 0)) return false;
+      const r = button.getBoundingClientRect();
+      const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      return !!hit && (hit === button || button.contains(hit));
+    });
+    const nativeNext = nextButtons.find(button =>
+      button.matches('[data-e2e="feed-navigation-next"]')
+    ) || (nextButtons.length === 1 ? nextButtons[0] : null);
+
+    if (nativeNext) {
+      const check = ttActiveIdentity();
+      if (!running || token !== ownToken || !check || check.key !== previous ||
+          !nativeNext.isConnected || nativeNext.disabled ||
+          nativeNext.getAttribute('aria-disabled') === 'true' ||
+          !onScreen(nativeNext, 0, 0)) return false;
+
+      const r = nativeNext.getBoundingClientRect();
+      const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+      if (!hit || (hit !== nativeNext && !nativeNext.contains(hit))) return false;
+
+      nativeNext.click();
+      // A click is not success: wait for a genuinely different active card/ID.
+      return await ttWaitForNewItem(previous, ownToken, current);
+    }
+
+    // Scroll fallback only when TikTok's native Next control is unavailable.
+    const scrollParent = ttScrollParent(current || initial.cinema || initial.video || null);
     if (current) {
       const cards = [...document.querySelectorAll('[data-e2e="feed-video"]')];
       const index = cards.indexOf(current);
@@ -633,46 +662,26 @@
         const feedRect = scrollParent.getBoundingClientRect();
         const desired = before + (cardRect.top + cardRect.height / 2) -
           (feedRect.top + feedRect.height / 2);
-
-        // Use the feed container's own scroll API. Verify the actual position
-        // after TikTok has had time to process it; do not infer success from
-        // a requested scroll that the page may have ignored.
         scrollParent.scrollTo({top: Math.max(0, desired), behavior: 'instant'});
         await sleep(350);
         if (!running || token !== ownToken) return false;
-
         if (scrollParent.scrollTop <= before + 40) {
           scrollParent.scrollBy({top: Math.max(300, Math.round(scrollParent.clientHeight * 0.85)),
             behavior: 'instant'});
           await sleep(350);
           if (!running || token !== ownToken) return false;
         }
-
-        const moved = scrollParent.scrollTop > before + 60;
-        const nextVisible = following.isConnected && ttRectVisible(following) > 0.20;
-        if (moved) {
-          // A real feed scroll is the transition signal. TikTok can detach,
-          // recycle, or temporarily misreport the adjacent card while the
-          // scroller itself has already advanced. The next loop independently
-          // validates the active card and its unique Like state before clicking.
-          return true;
-        }
-        if (nextVisible && await ttWaitForNewItem(previous, ownToken, current, following)) return true;
-        if (await ttWaitForNewItem(previous, ownToken, current, following)) return true;
-        return false;
+        return await ttWaitForNewItem(previous, ownToken, current, following);
       }
     }
 
-    // Fallback only when the adjacent card is not available in the same feed.
     const step = Math.max(300, Math.round(
       (scrollParent?.clientHeight || innerHeight || 700) * 0.85
     ));
-    const before = scrollParent?.scrollTop ?? null;
     if (scrollParent) scrollParent.scrollBy({top: step, behavior: 'instant'});
     else window.scrollBy({top: step, behavior: 'instant'});
     await sleep(400);
     if (!running || token !== ownToken) return false;
-    if (scrollParent && before !== null && scrollParent.scrollTop > before + 60) return true;
     return await ttWaitForNewItem(previous, ownToken, current);
   }
 
